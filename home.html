@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Para mi Mamá</title>
+</head>
+<body>
+<style>
+@import url(https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap);
+
+body {
+  font-family: "Quicksand", sans-serif;
+  background: linear-gradient(to bottom right, #fff0f5, #ffe6ea, #ffd6dc);
+  color: #333;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+/* --- Cronómetro y botón --- */
+#cronometro {
+  position: fixed;
+  bottom: 15px;
+  left: 15px;
+  font-size: 1.3rem;
+  color: #d32f2f;
+  font-weight: bold;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 8px 15px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  z-index: 9999;
+}
+
+#boton-final {
+  position: fixed;
+  bottom: 15px;
+  left: 15px;
+  font-size: 1rem;
+  background-color: #e91e63;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-weight: bold;
+  display: none;
+  z-index: 10000;
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+#boton-final:hover {
+  background-color: #d81b60;
+}
+
+/* --- Corazones flotantes --- */
+.heart {
+  position: fixed;
+  bottom: -10px;
+  color: #ff4081;
+  font-size: 24px;
+  animation: float 6s linear infinite;
+  opacity: 0.8;
+}
+@keyframes float {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-100vh) scale(1.5); opacity: 0; }
+}
+
+/* --- Sobre --- */
+.envelope {
+  --duration: 1000ms;
+  --shadow-width: calc(var(--envelope-width) * 0.85);
+  --shadow-blur: 15px;
+  --envelope-width: 300px;
+  --envelope-height: 175px;
+  --envelope-clr-bg: #e57373;
+  --envelope-clr-bg-side: #d66b6b;
+  --envelope-clr-bg-bottom: #ef5350;
+  --envelope-clr-bg-top: #e57373;
+  --envelope-clr-txt: #fff;
+  --letter-clr-bg: #fff;
+  --letter-clr-text: #c0392b;
+  --letter-font-size: 1rem;
+  --letter-delay: 0ms;
+  --letter-delay-hover: calc(var(--duration) * 1.25);
+  --letter-height: calc(var(--envelope-height) - 2rem);
+  --letter-height-hover: calc(var(--envelope-height) * 1.75);
+  --fold-rotate: rotateX(0deg);
+  --fold-zindex-hover: 0;
+  --fold-rotate-hover: rotateX(180deg);
+  --fold-delay: calc(var(--duration) / 2);
+  --fold-delay-hover: calc(var(--duration) * .75);
+  --front-font-size: 1rem;
+
+  position: relative;
+  height: var(--envelope-height);
+  width: var(--envelope-width);
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+@media (min-width: 720px) {
+  .envelope {
+    --envelope-width: 600px;
+    --envelope-height: 350px;
+    --letter-font-size: 1.6rem;
+    --front-font-size: 1.25rem;
+  }
+}
+
+.envelope::after {
+  content: "";
+  position: absolute;
+  top: 110%;
+  left: 50%;
+  width: var(--shadow-width);
+  height: 40px;
+  transition: var(--duration) ease-in-out;
+  transform: var(--shadow-transform);
+  translate: -50% 0;
+  border-radius: 50%;
+  background: rgba(56, 6, 6, 0.4);
+  filter: blur(var(--shadow-blur));
+}
+
+.envelope:hover {
+  --envelope-transform: rotateY(180deg);
+  --shadow-transform: rotateY(180deg);
+  --fold-rotate: var(--fold-rotate-hover);
+  --fold-delay: var(--fold-delay-hover);
+  --fold-zindex: var(--fold-zindex-hover);
+  --letter-height: var(--letter-height-hover);
+  --letter-delay: var(--letter-delay-hover);
+}
+
+.envelope-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: var(--duration) ease-in-out;
+  transform-style: preserve-3d;
+  transform: var(--envelope-transform);
+  display: grid;
+}
+
+.envelope-front, .envelope-back {
+  position: relative;
+  grid-area: 1/1;
+  width: 100%;
+  height: 100%;
+  background-color: var(--envelope-clr-bg);
+  backface-visibility: hidden;
+  perspective: 1000px;
+  isolation: isolate;
+}
+
+.envelope-front {
+  color: var(--envelope-clr-txt);
+  display: grid;
+  place-content: center;
+}
+.envelope-front .address {
+  text-align: left;
+  font-size: var(--front-font-size);
+}
+.envelope-front .address > p > span:first-child {
+  font-family: system-ui;
+  font-weight: 200;
+}
+.envelope-front .address > p > span:last-of-type {
+  font-weight: 800;
+}
+
+.envelope-back {
+  transform: rotateY(180deg);
+}
+.envelope-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background-image: conic-gradient(
+    transparent 60deg,
+    var(--envelope-clr-bg-side) 60deg 120deg,
+    var(--envelope-clr-bg-bottom) 120deg 240deg,
+    var(--envelope-clr-bg-side) 240deg 300deg,
+    transparent 300deg
+  );
+}
+.envelope-back .top-fold {
+  position: absolute;
+  inset: 0;
+  z-index: var(--fold-zindex, 10);
+  background-color: var(--envelope-clr-bg-top);
+  clip-path: polygon(0% 0%, 50% 55%, 100% 0%);
+  transform: var(--fold-rotate);
+  transform-origin: top;
+  transition: var(--duration) ease-in-out;
+  transition-delay: var(--fold-delay);
+}
+
+/* --- CONTENIDO INTERIOR DE LA CARTA --- */
+.letter {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 90%;
+  height: var(--letter-height);
+  font-size: var(--letter-font-size);
+  transform: translateX(-50%);
+  background: var(--letter-clr-bg);
+  z-index: 2;
+  padding: 3.5em 3em 2em 3em;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  align-items: center;
+  text-align: center;
+  transition: var(--duration) ease-in-out;
+  transition-delay: var(--letter-delay);
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.letter p {
+  margin: 0;
+  font-weight: bold;
+  width: 32ch;
+  color: var(--letter-clr-text);
+}
+
+.custom-image {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+.highlight {
+  display: block;
+  margin-top: 10px;
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #e91e63;
+}
+</style>
+
+<!-- Cronómetro -->
+<div id="cronometro">20</div>
+<button id="boton-final" onclick="window.location.href='2home.html'">Abrir sorpresa 💝</button>
+
+<!-- Música local -->
+<audio id="musica" loop>
+  <source src="home.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Corazones flotantes -->
+<script>
+function crearCorazon() {
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.style.left = Math.random() * 100 + "vw";
+  heart.style.animationDuration = Math.random() * 3 + 3 + "s";
+  heart.innerHTML = "💖";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 6000);
+}
+setInterval(crearCorazon, 500);
+</script>
+
+<!-- Sobre -->
+<div class="envelope" id="sobre">
+  <div class="envelope-inner">
+    <div class="envelope-front">
+      <div class="address">
+        <p><span>Para:</span> <span>Mi Mamá Hermosa 💕</span></p>
+        <p><span>De:</span> <span>Tu Hijo que te adora 🌷</span></p>
+      </div>
+    </div>
+
+    <div class="envelope-back">
+      <div class="top-fold"></div>
+      <div class="letter">
+        <img src="https://cdn-icons-png.flaticon.com/512/833/833472.png" alt="corazón" class="custom-image">
+        <p>
+          Mamá, eres mi fuerza, mi inspiración y mi luz.  
+          Gracias por cada abrazo, palabra y momento compartido.  
+          Eres el corazón más bonito del mundo,  
+          <span class="highlight">y siempre serás mi hogar. ❤️</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Música -->
+<script>
+const sobre = document.getElementById('sobre');
+const musica = document.getElementById('musica');
+
+function reproducirMusica() {
+  musica.play().catch(() => {
+    console.log("Esperando interacción del usuario para reproducir música...");
+  });
+}
+
+sobre.addEventListener('mouseenter', reproducirMusica);
+sobre.addEventListener('click', reproducirMusica);
+</script>
+
+<!-- Cronómetro -->
+<script>
+let tiempo = 20;
+const cronometro = document.getElementById("cronometro");
+const botonFinal = document.getElementById("boton-final");
+
+const intervalo = setInterval(() => {
+  tiempo--;
+  cronometro.textContent = tiempo;
+  if (tiempo <= 0) {
+    clearInterval(intervalo);
+    cronometro.style.display = "none";
+    botonFinal.style.display = "block";
+  }
+}, 1000);
+</script>
+
+<!-- Bloqueo -->
+<script>
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (e.key === 'F12') e.preventDefault();
+  if (e.ctrlKey && e.shiftKey && e.key === 'I') e.preventDefault();
+  if (e.ctrlKey && e.key === 'u') e.preventDefault();
+});
+</script>
+</body>
+</html>

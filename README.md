@@ -1,2 +1,1 @@
-# Carta-para-Mam-y-amas-animaciones-en-html-
-Para Mamá
+Hola soy programador de 2 fase este es un regalo para mamá en html si las musicas no suenan es porque necesitas apretar en la pantalla ya que no existe un archivo html que ponga la música automáticamente porfavor si vez esto y lo quieres copiar pon en tu esto creado por : Eclipsetv o algo en letras pequeñitas porfavor disfruta este archivo que es para mamá

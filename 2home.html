@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Sorpresa 💝</title>
+<style>
+body { margin:0; height:100vh; font-family:"Quicksand", sans-serif; overflow:hidden; background:linear-gradient(to bottom right,#fff0f5,#ffe6ea,#ffd6dc);}
+.linea-con-puntos{position:relative;width:240px;height:50px;display:flex;justify-content:space-between;align-items:center;margin:auto;top:50px;}
+.linea{position:absolute;top:50%;left:0;right:0;height:3px;background-color:#ffb3b3;transform:translateY(-50%);border-radius:2px;z-index:0;}
+.punto{width:25px;height:25px;border-radius:50%;border:3px solid red;background:white;z-index:1;transition:background-color 0.5s ease;}
+.punto.activo{background:red;}
+.corazon{position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);font-size:28px;transition:left 1.5s ease-in-out;z-index:2;}
+.mensaje{margin-top:120px;font-size:1.8rem;color:#c62828;font-weight:bold;opacity:0;transition:opacity 1s ease;text-align:center;}
+.pantalla-carga{position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;display:flex;justify-content:center;align-items:center;flex-direction:column;font-size:1.2rem;font-weight:bold;color:#c62828;z-index:9999;opacity:0;pointer-events:none;transition:opacity 0.5s ease;}
+.pantalla-carga.activa{opacity:1;pointer-events:all;}
+.loader{margin-top:15px;width:80px;height:8px;border-radius:5px;background: linear-gradient(90deg,#ff8a80,#e53935,#ff8a80);background-size:200% 100%;animation:carga 1s linear infinite;}
+@keyframes carga{0%{background-position:0 0;}100%{background-position:-200% 0;}}
+.ventana{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;border:2px solid #ff1744;padding:30px 40px;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,0.2);font-size:1.4rem;color:#b71c1c;text-align:center;display:none;z-index:10000;animation:aparecer 0.8s ease forwards;}
+@keyframes aparecer{from{opacity:0;transform:translate(-50%,-60%);}to{opacity:1;transform:translate(-50%,-50%);}}
+.maquina{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);width:200px;height:120px;background:linear-gradient(145deg,#444,#222);border:3px solid #888;border-radius:15px;box-shadow: inset 0 0 20px rgba(255,255,255,0.2);display:none;z-index:9998;}
+.ranura{position:absolute;top:50%;left:50%;width:160px;height:20px;background:#000;transform:translate(-50%,-50%);border-radius:4px;box-shadow: inset 0 0 10px rgba(255,255,255,0.3);}
+.insertado{animation:insertar 1s ease forwards;}
+@keyframes insertar{0%{transform:translate(-50%,-50%) scale(1);opacity:1;}100%{transform:translate(-50%,-50%) scale(0.8);opacity:0;}}
+.instruccion{position:fixed;bottom:40px;color:#4a148c;font-size:1.2rem;font-weight:bold;opacity:0;transition:opacity 0.5s ease;}
+.acceso{position:fixed;top:65%;font-size:2rem;font-weight:bold;color:#6a1b9a;opacity:0;transition:opacity 1s ease;text-align:center;}
+#finalScreen{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:black;z-index:10002;overflow:hidden;}
+#corazonParticulas{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;}
+#palabras{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;pointer-events:none;overflow:hidden;}
+#corazonFinal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;display:none;z-index:10003;}
+#latido{font-size:5rem;animation:latido 1s infinite;}
+#mensajeFinal{color:white;font-size:2rem;margin-top:20px;font-weight:bold;}
+@keyframes latido{0%,100%{transform:scale(1);}25%,75%{transform:scale(1.2);}50%{transform:scale(1);}}
+.estrellaFugaz{position:absolute;width:2px;height:2px;background:white;border-radius:50%;opacity:0.9;box-shadow:0 0 6px white;}
+#destello{position:absolute;top:0;left:0;width:100%;height:100%;background:white;z-index:10005;display:none;}
+#meteorito{position:absolute;width:80px;height:80px;background:radial-gradient(circle at 30% 30%, #ff8a00, #aa0000);border-radius:50%;top:-150px;left:50%;transform:translateX(-50%) scale(1);display:none;z-index:10004;box-shadow:0 0 30px orange,0 0 60px yellow;cursor:pointer;}
+.tarjeta{position:fixed;bottom:120px;left:50%;transform:translateX(-50%) translateY(50px);font-size:4rem;display:flex;justify-content:center;align-items:center;cursor:grab;z-index:10001;user-select:none;transition:transform 0.5s ease,opacity 0.5s ease;opacity:0;}
+.tarjeta.visible{transform:translateX(-50%) translateY(0);opacity:1;}
+.tarjeta:active{cursor:grabbing;transform:translateX(-50%) scale(1.1);}
+</style>
+</head>
+<body>
+
+<!-- Audio -->
+<audio id="musicaFondo" src="home2.mp3" preload="auto"></audio>
+
+<div class="linea-con-puntos" id="animacion">
+  <div class="linea"></div>
+  <div class="punto activo" id="p1"></div>
+  <div class="punto" id="p2"></div>
+  <div class="punto" id="p3"></div>
+  <div class="corazon" id="corazon">❤️</div>
+</div>
+<div class="mensaje" id="mensaje">Te amo mamá ❤️</div>
+<div class="pantalla-carga" id="pantallaCarga"><div>Cargando amor infinito...</div><div class="loader"></div></div>
+<div class="ventana" id="errorMsg">❌ Error: exceso de belleza detectado 💖</div>
+<div class="ventana" id="bromitaMsg">😅 Bromita, mamita 💞<br>A usted la amo muchísimo ❤️</div>
+<div class="maquina" id="maquina"><div class="ranura"></div></div>
+<div class="tarjeta" id="tarjeta">💳</div>
+<div class="instruccion" id="instruccion">⬆️ Mueva la tarjeta hacia la máquina para ingresar</div>
+<div class="acceso" id="acceso">✅ Acceso concedido, mamita 💖</div>
+
+<div id="finalScreen">
+  <div id="corazonParticulas"></div>
+  <div id="palabras"></div>
+  <div id="corazonFinal">
+    <div id="latido">❤️</div>
+    <div id="mensajeFinal">Te quiero mucho 💖</div>
+  </div>
+</div>
+
+<div id="destello"></div>
+<div id="meteorito"></div>
+
+<script>
+const corazon=document.getElementById('corazon');
+const p2=document.getElementById('p2');
+const mensaje=document.getElementById('mensaje');
+const pantallaCarga=document.getElementById('pantallaCarga');
+const errorMsg=document.getElementById('errorMsg');
+const bromitaMsg=document.getElementById('bromitaMsg');
+const tarjeta=document.getElementById('tarjeta');
+const maquina=document.getElementById('maquina');
+const instruccion=document.getElementById('instruccion');
+const acceso=document.getElementById('acceso');
+const finalScreen=document.getElementById('finalScreen');
+const corazonParticulas=document.getElementById('corazonParticulas');
+const palabrasContenedor=document.getElementById('palabras');
+const corazonFinal=document.getElementById('corazonFinal');
+const destello=document.getElementById('destello');
+const meteorito=document.getElementById('meteorito');
+const musica=document.getElementById('musicaFondo');
+
+// Activar música en primer clic o toque
+function activarMusica(){
+    musica.play().catch(e=>console.log("Autoplay bloqueado:",e));
+    document.removeEventListener('click', activarMusica);
+    document.removeEventListener('touchstart', activarMusica);
+}
+document.addEventListener('click', activarMusica);
+document.addEventListener('touchstart', activarMusica);
+
+// Animación inicial
+setTimeout(()=>{
+  corazon.style.left="50%";
+  p2.classList.add('activo');
+  setTimeout(()=>{
+    mensaje.style.opacity=1;
+    setTimeout(()=>{
+      document.getElementById('animacion').style.display='none';
+      mensaje.style.display='none';
+      pantallaCarga.classList.add('activa');
+      setTimeout(()=>{
+        pantallaCarga.classList.remove('activa');
+        errorMsg.style.display='block';
+        setTimeout(()=>{
+          errorMsg.style.display='none';
+          bromitaMsg.style.display='block';
+          setTimeout(()=>{
+            bromitaMsg.style.display='none';
+            maquina.style.display='block';
+            setTimeout(()=>{
+              tarjeta.style.display='flex';
+              setTimeout(()=>tarjeta.classList.add('visible'),50);
+              setTimeout(()=>instruccion.style.opacity=1,500);
+            },1000);
+          },3000);
+        },3000);
+      },5000);
+    },2500);
+  },1500);
+},1500);
+
+// Tarjeta draggable
+let dragging=false;
+tarjeta.addEventListener('mousedown',()=>dragging=true);
+document.addEventListener('mouseup',()=>dragging=false);
+document.addEventListener('mousemove',(e)=>{
+  if(dragging){
+    tarjeta.style.left=e.pageX+'px';
+    tarjeta.style.top=e.pageY+'px';
+    const rectT=tarjeta.getBoundingClientRect();
+    const rectM=maquina.getBoundingClientRect();
+    if(rectT.left<rectM.right && rectT.right>rectM.left && rectT.top<rectM.bottom && rectT.bottom>rectM.top){
+      tarjeta.classList.add('insertado');
+      dragging=false;
+      setTimeout(()=>{
+        tarjeta.style.display='none';
+        instruccion.style.display='none';
+        pantallaCarga.querySelector('div').textContent='Procesando amor infinito... 💖';
+        pantallaCarga.classList.add('activa');
+        setTimeout(()=>{
+          pantallaCarga.classList.remove('activa');
+          setTimeout(()=>{
+            acceso.style.opacity=1;
+            setTimeout(()=>iniciarFinal(),2000);
+          },2000);
+        },3000);
+      },1000);
+    }
+  }
+});
+
+// Pantalla final
+function iniciarFinal(){
+  finalScreen.style.display='block';
+  corazonFinal.style.display='block';
+
+  // Partículas rojas
+  const particles=[];
+  for(let i=0;i<80;i++){
+    const p=document.createElement('div');
+    p.style.position='absolute';
+    p.style.width='5px';
+    p.style.height='5px';
+    p.style.background='red';
+    p.style.borderRadius='50%';
+    corazonParticulas.appendChild(p);
+    particles.push({el:p, angle:Math.random()*2*Math.PI, radius:100+Math.random()*30, speed:0.01+Math.random()*0.02});
+  }
+  function animateHeart(){
+    particles.forEach(pa=>{
+      pa.angle+=pa.speed;
+      const x=200+pa.radius*Math.cos(pa.angle);
+      const y=200+pa.radius*Math.sin(pa.angle);
+      pa.el.style.left=x+'px';
+      pa.el.style.top=y+'px';
+    });
+    requestAnimationFrame(animateHeart);
+  }
+  animateHeart();
+
+  // Palabras flotantes
+  const frases=["Te amo ❤️","Eres maravillosa 💖","Mi mamá favorita 🌸","Gracias por todo 💕","Siempre en mi corazón 💜"];
+  frases.forEach(crearPalabra);
+  function crearPalabra(texto){
+    const span=document.createElement('div');
+    span.textContent=texto;
+    span.style.position='absolute';
+    span.style.left=Math.random()*window.innerWidth+'px';
+    span.style.top=window.innerHeight+'px';
+    span.style.color='white';
+    span.style.fontWeight='bold';
+    palabrasContenedor.appendChild(span);
+    const dur=8000+Math.random()*4000;
+    span.animate([{transform:'translateY(0)'},{transform:'translateY(-'+(window.innerHeight+100)+'px)'}],{duration:dur, iterations:Infinity});
+  }
+
+  // Estrellas fugaces
+  function crearEstrellasFugaces(){
+    for(let i=0;i<30;i++){
+      const estrella=document.createElement('div');
+      estrella.classList.add('estrellaFugaz');
+      estrella.style.left=Math.random()*window.innerWidth+'px';
+      estrella.style.top='-10px';
+      finalScreen.appendChild(estrella);
+
+      const dur=1000+Math.random()*1000;
+      const offsetX=(Math.random()*300)-150;
+      const offsetY=window.innerHeight + 20;
+      estrella.animate([
+        { transform: `translate(0,0)`, opacity:0.5 + Math.random()*0.5 },
+        { transform: `translate(${offsetX}px, ${offsetY}px)`, opacity:0 }
+      ],{ duration: dur, iterations: Infinity, easing: 'ease-in' });
+    }
+  }
+  crearEstrellasFugaces();
+
+  // Destello
+  setTimeout(()=>{ destello.style.display='block'; },17000);
+
+  // Meteorito al final
+  setTimeout(()=>{
+    corazonFinal.style.display='none';
+    corazonParticulas.innerHTML='';
+    palabrasContenedor.innerHTML='';
+    destello.style.display='none';
+    finalScreen.style.background='black';
+    meteorito.style.display='block';
+    meteorito.animate([
+      { top:'-150px', transform:'translateX(-50%) rotate(0deg) scale(1)' },
+      { top:'60%', transform:'translateX(-50%) rotate(720deg) scale(1.2)' }
+    ],{duration:2000,easing:'cubic-bezier(.42,0,.58,1)',fill:'forwards'});
+
+    // Click meteorito abre 3home.html
+    meteorito.addEventListener('click',()=>{
+      window.location.href='3home.html';
+    });
+  },20000);
+}
+</script>
+</body>
+</html>
